@@ -1,12 +1,30 @@
 # Installation auf einem Server (Docker)
 
-Ziel: eine laufende Instanz unter einer eigenen Domain, z. B. `https://repaircafe.kremmener.info`.
+Ziel: eine laufende Instanz unter einer eigenen Domain, z. B. `https://reparierbar.kremmener.info`.
 Voraussetzungen: ein Linux-Server mit Docker (Compose v2) und nginx, eine Domain, ein SMTP-Zugang für Mails (optional, aber für Rückmeldungen an Gäste nötig).
 
-## 1. DNS
+## 1. DNS (Beispiel ALL-INKL)
 
-Beim Domainanbieter einen **A-Record** (und ggf. AAAA) für `repaircafe.kremmener.info` auf die öffentliche IP des Servers setzen.
-Prüfen: `dig +short repaircafe.kremmener.info` zeigt die Server-IP. Erst danach das Zertifikat (Schritt 4) holen, sonst scheitert es.
+Beim Domainanbieter einen **A-Record** für `reparierbar.kremmener.info` auf die öffentliche IPv4-Adresse des Servers setzen
+(IP des Servers: auf dem Server `curl -4 ifconfig.me`; bei IPv6 zusätzlich einen `AAAA`-Record).
+
+ALL-INKL: KAS → Domain → `kremmener.info` → Einstellungen bearbeiten → DNS-Einstellungen → neuen DNS-Eintrag anlegen:
+Name `reparierbar`, Typ `A`, Wert = Server-IP. Keine „Subdomain“ im KAS anlegen: Das erzeugt Webspace bei ALL-INKL und eigene DNS-Einträge.
+
+Hinweise:
+- Der Name im Eintrag muss **genau** dem Hostnamen entsprechen, den du später überall verwendest. Steht dort `reparierbar`, ist die Adresse `reparierbar.kremmener.info`.
+- Gibt es einen Wildcard-Eintrag (`*  CNAME  …kasserver.com.`), landet jeder Name ohne eigenen Eintrag beim ALL-INKL-Webspace (Antwort 404 vom falschen Server). Ein eigener A-Record hat Vorrang vor der Wildcard.
+- MX-, SPF- und DMARC-Einträge der Hauptdomain bleiben unverändert; die Mail ist von diesem Eintrag nicht betroffen.
+- Die Wirkung tritt meist nach Minuten ein, höchstens bis zum Ablauf der TTL (oft 1 Stunde).
+
+Prüfen (am Mac oder auf dem Server):
+
+```bash
+dig +short reparierbar.kremmener.info
+dig +short reparierbar.kremmener.info @8.8.8.8
+```
+
+Beide müssen die Server-IP zeigen. Erst danach das Zertifikat (Schritt 4) holen, sonst scheitert es.
 
 ## 2. Code auf den Server
 
@@ -33,7 +51,7 @@ Wichtig in `.env`:
 | Variable | Wert |
 |---|---|
 | `PAYLOAD_SECRET` | langer Zufallswert. **Nie ändern und sichern:** daraus entstehen die Mail-Tokens, ein Wechsel entwertet alle Links |
-| `PUBLIC_URL` | `https://repaircafe.kremmener.info` (steht in Mail-Links und steuert das Secure-Cookie) |
+| `PUBLIC_URL` | `https://reparierbar.kremmener.info`: die Adresse, die Gäste im Browser sehen (ohne Port). Sie steckt in den Mail-Links, steuert das Secure-Cookie und die Origin-Prüfung. Auch im Docker nötig; nach einer Änderung genügt `docker compose up -d`. Zum Testen vor dem Zertifikat vorübergehend `http://…` |
 | `PORT` | optional, Host-Port für nginx (Vorgabe `3100`, nur auf `127.0.0.1`) |
 | `INSTANZ_NAME` | Vorgabename, später im Admin-Panel änderbar |
 | `MAIL_FROM`, `SMTP_*` | Zugang des Mail-Anbieters |
@@ -48,22 +66,36 @@ docker compose ps
 docker compose logs -f backend
 ```
 
-Der Dienst hört nur auf `127.0.0.1:3100` (nicht öffentlich). Dann nginx:
+Der Dienst hört nur auf `127.0.0.1:3100` (nicht öffentlich). Test **auf dem Server**: `curl -i http://127.0.0.1:3100/api/health` muss `200` liefern.
+Beim ersten Start dauert es etwa 40 Sekunden (Migration). Dann nginx (alle Befehle ebenfalls auf dem Server, per SSH):
 
+0. Wo liegt die Konfiguration? `sudo nginx -T | grep -E "include|configuration file"` zeigt es. Üblich unter Debian/Ubuntu: `/etc/nginx/sites-available/` plus Link in `sites-enabled/`, sonst `/etc/nginx/conf.d/`.
 1. `deploy/nginx.conf.beispiel` nach `/etc/nginx/sites-available/repaircafe` kopieren, `server_name` und bei geändertem `PORT` den Port anpassen, nach `sites-enabled` verlinken.
    Wichtig: `client_max_body_size 25m;` (Foto-Uploads) und die Header `Host` und `X-Forwarded-Proto`.
 2. `sudo nginx -t && sudo systemctl reload nginx`
-3. HTTPS: `sudo certbot --nginx -d repaircafe.kremmener.info` (ergänzt den 443-Block und die Weiterleitung von http auf https).
+3. HTTPS: `sudo certbot --nginx -d reparierbar.kremmener.info` (ergänzt den 443-Block und die Weiterleitung von http auf https).
 4. Firewall: 80 und 443 offen.
 
 ## 5. Prüfen
 
+Vom Mac aus, zuerst ohne HTTPS, mit `-i` (zeigt Statuszeile und Fehler; `-s` allein verschweigt sie):
+
 ```bash
-curl -s https://repaircafe.kremmener.info/api/health
-curl -s https://repaircafe.kremmener.info/api/globals/einstellungen | head -c 300
+curl -i http://reparierbar.kremmener.info/api/health
+curl -i https://reparierbar.kremmener.info/api/health
+curl -s https://reparierbar.kremmener.info/api/globals/einstellungen | head -c 300
 ```
 
-Dann im Browser `https://repaircafe.kremmener.info/admin` öffnen.
+Dann im Browser `https://reparierbar.kremmener.info/admin` öffnen.
+
+Eingrenzen, wenn es nicht klappt (von innen nach außen):
+
+| Test | Wo | Bedeutet |
+|---|---|---|
+| `curl -i http://127.0.0.1:3100/api/health` | Server | Dienst läuft (sonst `docker compose logs backend`) |
+| `curl -i -H "Host: reparierbar.kremmener.info" http://127.0.0.1/api/health` | Server | nginx leitet richtig weiter (404/Directus-Seite = Site nicht aktiv, `server_name` falsch) |
+| `curl -v http://reparierbar.kremmener.info/api/health` | Mac | von außen erreichbar (Timeout = Firewall, auch im Strato-Kundenbereich prüfen) |
+| `dig +short reparierbar.kremmener.info @8.8.8.8` | Mac | DNS stimmt (alte oder keine IP = A-Record/Name prüfen, warten) |
 
 ## 6. Erste Einrichtung
 
@@ -101,6 +133,7 @@ Dann im Browser `https://repaircafe.kremmener.info/admin` öffnen.
 | Symptom | Ursache |
 |---|---|
 | Zertifikat wird nicht ausgestellt | DNS zeigt noch nicht auf den Server, oder Port 80/443 gesperrt |
+| 404 von einer fremden Seite | DNS zeigt noch auf den ALL-INKL-Webspace (Wildcard-CNAME), A-Record mit exaktem Namen fehlt |
 | Login im Admin klappt, danach sofort abgemeldet | `PUBLIC_URL` stimmt nicht mit der Adresse im Browser überein (http/https, Domain) |
 | Fehler „CSRF“/„Origin“ bei Anfragen | dito, bzw. Web-Frontend-Domain fehlt in `CORS_ORIGINS` |
 | Uploads schlagen fehl (413) | `client_max_body_size` in nginx zu klein |

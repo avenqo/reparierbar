@@ -9,7 +9,7 @@ info:
     Gäste melden sich nie an: Sie schicken den Schlüssel ihres persönlichen Links im Header
     `X-Auftrag-Schluessel`. Reparistas und Admins nutzen das Cookie bzw. `Authorization: JWT <token>`.
 servers:
-  - url: https://repaircafe.kremmener.info/api
+  - url: https://reparierbar.kremmener.info/api
 tags:
   - name: Öffentlich
   - name: Gast

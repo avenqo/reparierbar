@@ -11,7 +11,7 @@ Verbindlich für alle Endpunkte und Felder ist `openapi/openapi.yaml` im Reposit
 - **ReparierBar** ist ein eigenständiges Backend (Payload CMS, SQLite, Docker) für die Terminanmeldung des Repair Cafés Kremmen.
   Es ist generisch gebaut; Name und Farben kommen aus den Einstellungen. Die Ortsfunk-App ist **ein** Client davon (später kommt ein Web-Frontend).
 - Die App spricht also mit **zwei Backends**: Directus (wie bisher) und ReparierBar (neu). Basis-URL der ReparierBar-API: Konfiguration der App
-  (Vorgabe `https://repaircafe.kremmener.info/api`, pro Build änderbar).
+  (Vorgabe `https://reparierbar.kremmener.info/api`, pro Build änderbar).
 - Die ReparierBar-Funktion ist ein **eigener Bereich** der App und verändert den bisherigen Umgang mit Directus nicht.
 
 ## 2. Ziele

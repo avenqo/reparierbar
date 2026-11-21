@@ -182,7 +182,7 @@ Mails gibt es nur, wenn der Gast eine E-Mail-Adresse angibt. Jede Mail ist ein J
 
 Die Erinnerung erzeugt eine geplante Aufgabe mit `schedule` (täglich 10:00 Uhr) für alle bestätigten Termine des Folgetags. Das Feld `erinnertFuer` am Auftrag verhindert Doppelversand; wird der Termin verschoben, passt es nicht mehr, und die neue Erinnerung geht raus.
 
-Der persönliche Link hat die Form `https://repaircafe.kremmener.info/a/RC-2026-0042#t=<token>`. Der Schlüssel steht im Fragment und landet damit nicht in Server-Logs. Auf dem Handy öffnet ein App Link direkt die Ortsfunk-App; dort wird der Link im Secure Storage unter „Meine Anmeldungen“ gespeichert.
+Der persönliche Link hat die Form `https://reparierbar.kremmener.info/a/RC-2026-0042#t=<token>`. Der Schlüssel steht im Fragment und landet damit nicht in Server-Logs. Auf dem Handy öffnet ein App Link direkt die Ortsfunk-App; dort wird der Link im Secure Storage unter „Meine Anmeldungen“ gespeichert.
 
 ## Bilder
 
@@ -215,7 +215,7 @@ Der Dienst speichert so wenig Personendaten wie möglich und zeigt sie nur denen
 
 ## Betrieb und Deployment
 
-Die Payload-App läuft als eigener Docker-Compose-Stack auf ofuk125 hinter dem bestehenden Reverse Proxy unter `repaircafe.kremmener.info`: Endpunkte unter `/api`, Admin-Panel unter `/admin`, persönliche Links unter `/a/…` und später die Webseite unter `/`.
+Die Payload-App läuft als eigener Docker-Compose-Stack auf ofuk125 hinter dem bestehenden Reverse Proxy unter `reparierbar.kremmener.info`: Endpunkte unter `/api`, Admin-Panel unter `/admin`, persönliche Links unter `/a/…` und später die Webseite unter `/`.
 
 | Container / Volume | Inhalt |
 | --- | --- |
@@ -253,7 +253,7 @@ Stufe 1 deckt alle genannten Anforderungen ab; Stufe 2 bringt Komfort und die We
 
 Das System soll auch andere Kommunen nutzen können. Das Repair Café Kremmen ist der erste Nutzer, nicht der einzige. Daraus folgt:
 
-- **Name und Erscheinungsbild sind Einstellungen**, keine Konstanten: Name, Auftragsnummern-Präfix, Farben (primär, Akzent, Text), Logo, Kontakt-, Impressum- und Datenschutz-Links stehen in der Global `einstellungen` und sind öffentlich lesbar unter `GET /api/globals/einstellungen`. Mails, Kalendereinträge, Admin-Panel und alle Frontends holen sich die Werte von dort. Die Beispiele in diesem Konzept (Kremmen, `RC-2026-0042`, `repaircafe.kremmener.info`) sind die Werte der ersten Instanz.
+- **Name und Erscheinungsbild sind Einstellungen**, keine Konstanten: Name, Auftragsnummern-Präfix, Farben (primär, Akzent, Text), Logo, Kontakt-, Impressum- und Datenschutz-Links stehen in der Global `einstellungen` und sind öffentlich lesbar unter `GET /api/globals/einstellungen`. Mails, Kalendereinträge, Admin-Panel und alle Frontends holen sich die Werte von dort. Die Beispiele in diesem Konzept (Kremmen, `RC-2026-0042`, `reparierbar.kremmener.info`) sind die Werte der ersten Instanz.
 - **Uhrzeiten sind anpassbar.** Die Tage legen Admins als Veranstaltungen fest. Beginn, Ende, letzte Ankunft und Raster stehen je Veranstaltung und sind mit 10:00, 14:00, 13:00 und 15 Minuten vorbelegt; die Vorbelegung ist in den Einstellungen änderbar. Die Dauer je Reparatur (Standard 60 Minuten) ebenso.
 - **SQLite statt PostgreSQL.** Erwartet werden etwa 10 Termine im Jahr mit je 10 Anmeldungen. Eine SQLite-Datei im Docker-Volume genügt, spart den zweiten Container und macht Backups einfach. Der Wechsel auf PostgreSQL bleibt über den Datenbank-Adapter möglich.
 - **Zwei Unterprojekte:** `backend/` (Payload: REST-API, Admin-Panel, Jobs) und `web/` (Web-Frontend für Gäste und Reparistas, kommt später). Beide Frontends – Web und Ortsfunk-App – sprechen nur die REST-API an; der Vertrag steht in `openapi/openapi.yaml`.
@@ -281,4 +281,4 @@ Alle offenen Fragen sind geklärt; als Nächstes folgen das Payload-Projekt und 
 | Löschfrist | 12 Monate nach dem Termin |
 | Öffentliche Belegung | Ankunftszeit, Kategorie, Hersteller und Typ |
 | Recherche-Notizen | Stufe 1 |
-| Domain | repaircafe.kremmener.info |
+| Domain | reparierbar.kremmener.info |

@@ -1,7 +1,7 @@
 # nginx-Vorlage; HTTPS danach mit certbot --nginx ergänzen
 server {
     listen 80;
-    server_name repaircafe.kremmener.info;
+    server_name reparierbar.kremmener.info;
     client_max_body_size 25m;
 
     location / {
