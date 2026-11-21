@@ -14,7 +14,7 @@ Name `reparierbar`, Typ `A`, Wert = Server-IP. Keine „Subdomain“ im KAS anle
 Hinweise:
 - Der Name im Eintrag muss **genau** dem Hostnamen entsprechen, den du später überall verwendest. Steht dort `reparierbar`, ist die Adresse `reparierbar.kremmener.info`.
 - Gibt es einen Wildcard-Eintrag (`*  CNAME  …kasserver.com.`), landet jeder Name ohne eigenen Eintrag beim ALL-INKL-Webspace (Antwort 404 vom falschen Server). Ein eigener A-Record hat Vorrang vor der Wildcard.
-- MX-, SPF- und DMARC-Einträge der Hauptdomain bleiben unverändert; die Mail ist von diesem Eintrag nicht betroffen.
+- Die Mail-Einträge (MX, SPF, DMARC) der Hauptdomain bleiben unverändert. Sie gelten aber **nicht** für Adressen auf der Subdomain, siehe „Mail auf der Subdomain“ unten.
 - Die Wirkung tritt meist nach Minuten ein, höchstens bis zum Ablauf der TTL (oft 1 Stunde).
 
 Prüfen (am Mac oder auf dem Server):
@@ -25,6 +25,23 @@ dig +short reparierbar.kremmener.info @8.8.8.8
 ```
 
 Beide müssen die Server-IP zeigen. Erst danach das Zertifikat (Schritt 4) holen, sonst scheitert es.
+
+### Mail auf der Subdomain (z. B. `system@reparierbar.kremmener.info`)
+
+Wird für diese Subdomain ein Postfach genutzt (Absender der ReparierBar, Empfang von Antworten), braucht sie **eigene Mail-Einträge**.
+Ohne sie ging die Mail bisher über die Wildcard zu ALL-INKL; mit eigenem A-Record geht sie stattdessen an den eigenen Server und kommt nicht an.
+
+| Name | Typ | Wert | Priorität |
+|---|---|---|---|
+| `reparierbar` | `MX` | `w022519c.kasserver.com.` (derselbe Wert wie beim MX der Hauptdomain) | 10 |
+| `reparierbar` | `TXT` | `v=spf1 include:spf.kasserver.com ~all` | – |
+
+Der SPF-Eintrag enthält absichtlich kein `a mx` wie bei der Hauptdomain: `a` zeigt auf den eigenen Server. DMARC wird von der Hauptdomain geerbt.
+Im KAS muss die Subdomain als Mail-Domain bekannt sein und das Postfach genau auf `…@reparierbar.kremmener.info` lauten.
+
+Prüfen: `dig +short MX reparierbar.kremmener.info @8.8.8.8` zeigt den Eintrag, dann eine Testmail **von einem anderen Anbieter** senden.
+Direkte SMTP-Tests (`nc … 25`) von einem Heimanschluss werden wegen Spam-Schutz oft abgelehnt und sagen nichts über echte Zustellung.
+Nach der Änderung kann es bis zum Ablauf der TTL (bis zu etwa einer Stunde) dauern, bis Mailserver anderer Anbieter den neuen MX kennen. Mail, die in der Zwischenzeit gesendet wurde, wird meist später zugestellt.
 
 ## 2. Code auf den Server
 
@@ -54,7 +71,7 @@ Wichtig in `.env`:
 | `PUBLIC_URL` | `https://reparierbar.kremmener.info`: die Adresse, die Gäste im Browser sehen (ohne Port). Sie steckt in den Mail-Links, steuert das Secure-Cookie und die Origin-Prüfung. Auch im Docker nötig; nach einer Änderung genügt `docker compose up -d`. Zum Testen vor dem Zertifikat vorübergehend `http://…` |
 | `PORT` | optional, Host-Port für nginx (Vorgabe `3100`, nur auf `127.0.0.1`) |
 | `INSTANZ_NAME` | Vorgabename, später im Admin-Panel änderbar |
-| `MAIL_FROM`, `SMTP_*` | Zugang des Mail-Anbieters |
+| `MAIL_FROM`, `SMTP_*` | Absenderadresse und SMTP-Zugang des Postfachs. ALL-INKL: Host `w022519c.kasserver.com`, Port 587 (STARTTLS); `SMTP_USER` ist der Postfach-Login aus dem KAS (meist nicht die Mailadresse). Werte im KAS beim Postfach prüfen |
 | `ANDROID_*`, `IOS_APP_ID` | später für App Links der Ortsfunk-App |
 
 ## 4. Starten und nginx einrichten
