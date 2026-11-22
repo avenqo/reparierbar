@@ -45,7 +45,15 @@ export function LinkAktion({ nummer }: { nummer: string }) {
   const [ergebnis, setErgebnis] = useState<Ergebnis | null>(null)
 
   useEffect(() => {
-    setModus(leseLink(window.location.hash))
+    // Auch bei einem Wechsel nur des Fragments (gleiche Seite, anderer Link) neu auswerten.
+    const lesen = () => {
+      setModus(leseLink(window.location.hash))
+      setAuftrag(null)
+      setErgebnis(null)
+    }
+    lesen()
+    window.addEventListener('hashchange', lesen)
+    return () => window.removeEventListener('hashchange', lesen)
   }, [])
 
   const schluessel = modus?.art === 'ansehen' ? modus.schluessel : undefined
