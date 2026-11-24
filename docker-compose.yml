@@ -1,6 +1,7 @@
-# ReparierBar: Backend (Payload + Next.js) mit SQLite im Volume.
-# Konfiguration über .env im selben Ordner (Vorlage: backend/.env.example).
+# ReparierBar: Webseite (web, nginx) vor dem Backend (Payload + Next.js, SQLite im Volume).
+# Konfiguration über .env im selben Ordner (Vorlage: .env.example).
 #   docker compose up -d --build
+# Nach außen hört nur web auf 127.0.0.1:PORT (Vorgabe 3100); davor gehört der nginx des Servers mit TLS.
 services:
   backend:
     build: ./backend
@@ -11,6 +12,7 @@ services:
       PUBLIC_URL: ${PUBLIC_URL:-http://localhost:3100}
       INSTANZ_NAME: ${INSTANZ_NAME:-Repair Café}
       CORS_ORIGINS: ${CORS_ORIGINS:-}
+      ALTCHA: ${ALTCHA:-web}
       SMTP_HOST: ${SMTP_HOST:-}
       SMTP_PORT: ${SMTP_PORT:-587}
       SMTP_USER: ${SMTP_USER:-}
@@ -22,8 +24,8 @@ services:
       TZ: ${TZ:-Europe/Berlin}
     volumes:
       - daten:/data # SQLite-Datei (/data/db) und Bilder (/data/bilder)
-    ports:
-      - "127.0.0.1:${PORT:-3100}:3000" # für den Reverse Proxy auf dem Host
+    expose:
+      - "3000" # nur im Compose-Netz; erreichbar über web
     healthcheck:
       test: ["CMD", "wget", "-qO-", "http://localhost:3000/api/health"]
       interval: 30s
@@ -31,11 +33,18 @@ services:
       retries: 5
       start_period: 40s
 
-  # Später: Web-Frontend für Gäste und Reparistas (siehe web/README.md)
-  # web:
-  #   build: ./web
-  #   environment:
-  #     API_URL: http://backend:3000/api
+  # Webseite für Gäste; reicht /api, /admin usw. an das Backend weiter (web/deploy/default.conf.template)
+  web:
+    build:
+      context: ./web
+      args:
+        QUELLCODE_URL: ${QUELLCODE_URL:-}
+    container_name: reparierbar-web
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "127.0.0.1:${PORT:-3100}:8080" # für den Reverse Proxy auf dem Host
 
 volumes:
   daten:

@@ -1,0 +1,854 @@
+/*
+ * ReparierBar Web – ein Stylesheet.
+ * Primär-, Akzent- und Textfarbe kommen zur Laufzeit aus den Einstellungen (--primaer, --akzent, --text);
+ * --auf-primaer/--auf-akzent sind die passenden Schriftfarben (Weiß oder Text, nach Kontrast).
+ * Prägendes Element ist die Zeitleiste als Zollstock in der Akzentfarbe; alles andere bleibt ruhig.
+ */
+
+:root {
+  --primaer: #1e6f5c;
+  --auf-primaer: #fff;
+  --akzent: #f2a900;
+  --auf-akzent: #1d2b2a;
+  --text: #1d2b2a;
+
+  --papier: color-mix(in srgb, var(--primaer) 5%, #fcfcfa);
+  --flaeche: #fff;
+  --leise: color-mix(in srgb, var(--text) 68%, #fff);
+  --linie: color-mix(in srgb, var(--text) 16%, #fff);
+  --linie-stark: color-mix(in srgb, var(--text) 40%, #fff);
+  --fehler: #b3261e;
+  --hell-primaer: color-mix(in srgb, var(--primaer) 10%, #fff);
+  --hell-akzent: color-mix(in srgb, var(--akzent) 18%, #fff);
+
+  --schrift: 'Atkinson Hyperlegible Next Variable', 'Atkinson Hyperlegible', system-ui, sans-serif;
+  --radius: 6px;
+  --spalte: 44rem;
+
+  color-scheme: light;
+  font-family: var(--schrift);
+  font-size: 106.25%; /* 17 px – gut lesbar, auch für ältere Gäste */
+  line-height: 1.55;
+  color: var(--text);
+  background: var(--papier);
+  -webkit-text-size-adjust: 100%;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+#app {
+  display: contents;
+}
+
+/* ---------- Typografie ---------- */
+
+h1,
+h2,
+h3 {
+  line-height: 1.15;
+  text-wrap: balance;
+  margin: 0 0 0.5em;
+}
+
+h1 {
+  font-size: clamp(2rem, 1.3rem + 3vw, 2.9rem);
+  font-weight: 800;
+  letter-spacing: -0.015em;
+}
+
+h2 {
+  font-size: 1.45rem;
+  font-weight: 750;
+  margin-top: 2.25em;
+}
+
+h3 {
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+
+p {
+  margin: 0 0 1em;
+  text-wrap: pretty;
+}
+
+a {
+  color: var(--primaer);
+  text-underline-offset: 0.18em;
+  text-decoration-thickness: 1px;
+}
+
+a:hover {
+  text-decoration-thickness: 2px;
+}
+
+:focus-visible {
+  outline: 3px solid var(--text);
+  outline-offset: 2px;
+}
+
+.vorspann {
+  font-size: 1.15rem;
+  max-width: 36em;
+}
+
+.leise {
+  color: var(--leise);
+}
+
+.hinweis {
+  color: var(--leise);
+  font-size: 0.94rem;
+  margin: 0.35rem 0 0;
+}
+
+.hinweis-stark {
+  font-weight: 600;
+  margin: 0 0 0.75rem;
+}
+
+.abstand {
+  margin-top: 2.5rem;
+}
+
+.unsichtbar {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.springen {
+  position: absolute;
+  left: 1rem;
+  top: -3rem;
+  background: var(--text);
+  color: #fff;
+  padding: 0.5rem 1rem;
+  border-radius: var(--radius);
+  z-index: 10;
+}
+
+.springen:focus {
+  top: 0.5rem;
+}
+
+/* ---------- Rahmen ---------- */
+
+.kopf {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.75rem max(1rem, calc((100% - var(--spalte)) / 2));
+  background: var(--flaeche);
+  border-bottom: 1px solid var(--linie);
+}
+
+.marke {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  color: var(--text);
+  text-decoration: none;
+  font-weight: 750;
+  font-size: 1.1rem;
+  line-height: 1.2;
+}
+
+.marke img {
+  flex: none;
+}
+
+main {
+  flex: 1;
+  width: 100%;
+  max-width: calc(var(--spalte) + 2rem);
+  margin: 0 auto;
+  padding: 2.5rem 1rem 4rem;
+}
+
+main:focus {
+  outline: none;
+}
+
+main > h1:first-child,
+main > section:first-child > h1 {
+  margin-top: 0;
+}
+
+.fuss {
+  padding: 1.5rem max(1rem, calc((100% - var(--spalte)) / 2)) 2rem;
+  border-top: 1px solid var(--linie);
+  background: var(--flaeche);
+  font-size: 0.9rem;
+  color: var(--leise);
+}
+
+.fuss nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.25rem;
+  margin-bottom: 0.75rem;
+}
+
+.fuss a {
+  color: inherit;
+}
+
+/* ---------- Knöpfe ---------- */
+
+.knopf {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 3rem;
+  padding: 0.65rem 1.3rem;
+  border: 2px solid var(--primaer);
+  border-radius: var(--radius);
+  background: var(--primaer);
+  color: var(--auf-primaer);
+  font: inherit;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.knopf:hover {
+  background: color-mix(in srgb, var(--primaer) 86%, #000);
+  border-color: color-mix(in srgb, var(--primaer) 86%, #000);
+}
+
+.knopf:disabled,
+.knopf[aria-busy='true'] {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.knopf-zweit {
+  background: var(--flaeche);
+  color: var(--primaer);
+}
+
+.knopf-zweit:hover {
+  background: var(--hell-primaer);
+}
+
+.knopf-warnung {
+  background: var(--fehler);
+  border-color: var(--fehler);
+  color: #fff;
+}
+
+.knopf-warnung:hover {
+  background: color-mix(in srgb, var(--fehler) 85%, #000);
+  border-color: color-mix(in srgb, var(--fehler) 85%, #000);
+}
+
+.knopf-kopf {
+  min-height: 2.6rem;
+  padding: 0.45rem 1rem;
+  font-size: 0.95rem;
+  white-space: nowrap;
+}
+
+.knopf-klein {
+  padding: 0.25rem 0;
+  border: 0;
+  background: none;
+  color: var(--primaer);
+  font: inherit;
+  font-size: 0.95rem;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+  cursor: pointer;
+}
+
+.knopf-klein:disabled {
+  opacity: 0.6;
+}
+
+.knopfreihe {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+/* ---------- Meldungen ---------- */
+
+.fehler {
+  color: var(--fehler);
+  font-weight: 600;
+  margin: 0.75rem 0;
+}
+
+.erfolg {
+  background: var(--hell-primaer);
+  border-left: 4px solid var(--primaer);
+  padding: 0.9rem 1rem;
+  border-radius: 0 var(--radius) var(--radius) 0;
+}
+
+/* ---------- Startseite ---------- */
+
+.einstieg h1 {
+  max-width: 18em;
+}
+
+.termin {
+  padding: 1.5rem 0 1.75rem;
+  border-top: 2px solid var(--text);
+}
+
+.termin + .termin {
+  border-top-width: 1px;
+  border-top-color: var(--linie-stark);
+}
+
+.termin header p {
+  margin-bottom: 0.5rem;
+}
+
+.termin h3 {
+  font-size: 1.35rem;
+  margin-bottom: 0.35rem;
+}
+
+.termin-belegung {
+  margin: 1.25rem 0 1.5rem;
+}
+
+.termin-belegung > p {
+  margin-bottom: 0.6rem;
+}
+
+details {
+  margin-top: 0.75rem;
+}
+
+summary {
+  cursor: pointer;
+  color: var(--primaer);
+  font-weight: 600;
+}
+
+.geraeteliste {
+  list-style: none;
+  padding: 0;
+  margin: 0.75rem 0 0;
+}
+
+.geraeteliste li {
+  display: grid;
+  grid-template-columns: 3.5rem 1fr auto;
+  gap: 0.75rem;
+  padding: 0.45rem 0;
+  border-bottom: 1px solid var(--linie);
+}
+
+.geraet-zeit {
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+
+.ablauf ol {
+  padding-left: 1.4rem;
+  margin: 0 0 1rem;
+}
+
+.ablauf li {
+  margin-bottom: 0.75rem;
+  padding-left: 0.25rem;
+}
+
+.ablauf li::marker {
+  font-weight: 800;
+  color: var(--primaer);
+}
+
+/* ---------- Zollstock (Zeitleiste) ---------- */
+
+.zollstock {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.zollstock ul {
+  display: contents;
+}
+
+.zs-glied {
+  position: relative;
+  display: flex;
+  padding-right: 1.1rem;
+  background: var(--akzent);
+  color: var(--auf-akzent);
+  border-radius: 3px;
+  box-shadow:
+    inset 0 -3px 0 color-mix(in srgb, var(--akzent) 80%, #000),
+    0 1px 0 color-mix(in srgb, var(--text) 25%, transparent);
+}
+
+/* Niet am Gelenk, wie beim Zollstock */
+.zs-glied::after {
+  content: '';
+  position: absolute;
+  right: 0.35rem;
+  top: 50%;
+  width: 0.45rem;
+  height: 0.45rem;
+  margin-top: -0.25rem;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--akzent) 55%, #000);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, #fff 45%, transparent);
+}
+
+.zs-feld {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  width: 3.3rem;
+  padding: 0 0.2rem 0.45rem 0.35rem;
+  list-style: none;
+}
+
+.zs-strich {
+  display: block;
+  width: 2px;
+  height: 0.55rem;
+  margin-left: -0.35rem;
+  background: currentColor;
+}
+
+.zs-zeit {
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+  margin-top: 0.15rem;
+}
+
+.zs-stunde {
+  font-size: 1.35rem;
+  font-weight: 800;
+  line-height: 1;
+  margin-top: 0.05rem;
+}
+
+.zs-feld:has(.zs-stunde) .zs-strich {
+  height: 0.9rem;
+}
+
+.zs-punkte {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  min-height: 0.75rem;
+  margin-top: 0.3rem;
+}
+
+.zs-punkt {
+  display: inline-block;
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 50%;
+}
+
+.zs-voll {
+  background: currentColor;
+}
+
+.zs-ring {
+  border: 1.5px solid currentColor;
+}
+
+.zs-mehr {
+  font-size: 0.7rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.zs-waehlbar {
+  cursor: pointer;
+}
+
+.zs-waehlbar input {
+  position: absolute;
+  opacity: 0;
+  inset: 0;
+  margin: 0;
+  cursor: inherit;
+}
+
+.zs-waehlbar:hover {
+  background: color-mix(in srgb, var(--auf-akzent) 12%, transparent);
+}
+
+.zs-waehlbar:has(input:checked) {
+  background: var(--text);
+  color: var(--akzent);
+  border-radius: 2px;
+}
+
+.zs-waehlbar:has(input:focus-visible) {
+  outline: 3px solid var(--text);
+  outline-offset: 2px;
+  z-index: 1;
+}
+
+.zs-gesperrt {
+  opacity: 0.45;
+}
+
+.zs-gesperrt .zs-waehlbar {
+  cursor: not-allowed;
+}
+
+.zs-gesperrt .zs-waehlbar:hover {
+  background: none;
+}
+
+.zs-legende {
+  display: flex;
+  gap: 1.25rem;
+  margin: 0.6rem 0 0;
+  font-size: 0.88rem;
+  color: var(--leise);
+}
+
+.zs-legende span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.zs-legende .zs-voll {
+  background: var(--text);
+}
+
+.zs-legende .zs-ring {
+  border-color: var(--text);
+}
+
+.zs-fuss {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.5rem 1rem;
+}
+
+/* ---------- Formular ---------- */
+
+.formular fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0 0 2.25rem;
+  min-width: 0;
+}
+
+.formular legend {
+  font-size: 1.25rem;
+  font-weight: 750;
+  padding: 0;
+  margin-bottom: 0.75rem;
+}
+
+.feld {
+  margin-bottom: 1rem;
+  flex: 1;
+  min-width: 0;
+}
+
+.feld-reihe {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1rem;
+}
+
+.feld-reihe .feld {
+  flex: 1 1 13rem;
+}
+
+label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 0.3rem;
+}
+
+input,
+select,
+textarea {
+  display: block;
+  width: 100%;
+  min-height: 3rem;
+  padding: 0.6rem 0.75rem;
+  border: 1.5px solid var(--linie-stark);
+  border-radius: var(--radius);
+  background: var(--flaeche);
+  color: var(--text);
+  font: inherit;
+}
+
+textarea {
+  resize: vertical;
+  line-height: 1.45;
+}
+
+input::placeholder {
+  color: color-mix(in srgb, var(--text) 45%, #fff);
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  border-color: var(--primaer);
+  outline: 2px solid var(--primaer);
+  outline-offset: 0;
+}
+
+.ankreuzen {
+  display: flex;
+  gap: 0.75rem;
+  align-items: flex-start;
+  font-weight: 400;
+  padding: 0.9rem 1rem;
+  background: var(--hell-akzent);
+  border-radius: var(--radius);
+  margin-top: 0.25rem;
+}
+
+.ankreuzen input {
+  flex: none;
+  width: 1.35rem;
+  height: 1.35rem;
+  min-height: 0;
+  margin: 0.1rem 0 0;
+  accent-color: var(--primaer);
+}
+
+.gewaehlt {
+  padding-left: 1rem;
+  border-left: 4px solid var(--primaer);
+}
+
+.absenden {
+  padding-top: 1.5rem !important;
+  border-top: 2px solid var(--text) !important;
+}
+
+.absenden .knopf {
+  width: 100%;
+  margin-top: 1rem;
+  font-size: 1.1rem;
+}
+
+altcha-widget {
+  display: block;
+  max-width: 100%;
+  --altcha-max-width: 100%;
+  --altcha-border-radius: var(--radius);
+  --altcha-color-border: var(--linie-stark);
+  --altcha-color-text: var(--text);
+  --altcha-color-base: var(--flaeche);
+}
+
+/* Fotos */
+
+.vorschau {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  list-style: none;
+  padding: 0;
+  margin: 0 0 1rem;
+}
+
+.vorschau li {
+  width: 8.5rem;
+}
+
+.vorschau img,
+.bild-platzhalter {
+  display: block;
+  width: 8.5rem;
+  height: 8.5rem;
+  object-fit: cover;
+  border-radius: var(--radius);
+  border: 1px solid var(--linie);
+  background: var(--linie);
+}
+
+.dateiknopf {
+  cursor: pointer;
+}
+
+input[type='file']:focus-visible + .dateiknopf {
+  outline: 3px solid var(--text);
+  outline-offset: 2px;
+}
+
+/* ---------- Meine Anfrage ---------- */
+
+.nummer {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.neu {
+  background: var(--hell-primaer);
+  border: 2px solid var(--primaer);
+  border-radius: var(--radius);
+  padding: 1.25rem 1.25rem 0.5rem;
+  margin-bottom: 2rem;
+}
+
+.neu h2 {
+  margin-top: 0;
+}
+
+.link-kasten {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.link-kasten input {
+  flex: 1 1 16rem;
+  font-size: 0.9rem;
+}
+
+.status {
+  padding: 1.1rem 1.25rem 0.25rem;
+  border-left: 6px solid var(--linie-stark);
+  background: var(--flaeche);
+  border-radius: 0 var(--radius) var(--radius) 0;
+  margin-bottom: 1.5rem;
+}
+
+.status h2 {
+  margin-top: 0;
+}
+
+.status-uebernommen,
+.status-bestaetigt {
+  border-left-color: var(--primaer);
+}
+
+.status-bestaetigt {
+  background: var(--hell-primaer);
+}
+
+.status-gegenvorschlag {
+  border-left-color: var(--akzent);
+  background: var(--hell-akzent);
+}
+
+.status-storniert {
+  color: var(--leise);
+}
+
+.vorschlag {
+  font-size: 1.15rem;
+}
+
+.angaben {
+  margin: 0 0 1rem;
+}
+
+.angaben div {
+  display: grid;
+  grid-template-columns: 7rem 1fr;
+  gap: 1rem;
+  padding: 0.75rem 0;
+  border-bottom: 1px solid var(--linie);
+}
+
+.angaben dt {
+  font-weight: 700;
+}
+
+.angaben dd {
+  margin: 0;
+}
+
+.beschreibung {
+  white-space: pre-line;
+}
+
+.fotos h3 {
+  margin-top: 1.75rem;
+}
+
+.zurueckziehen {
+  margin-top: 2.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--linie);
+}
+
+/* ---------- Rechtstexte ---------- */
+
+.rechtstext {
+  max-width: 38em;
+}
+
+.rechtstext h1 + div > h1:first-child {
+  display: none; /* steht die Überschrift auch im Markdown, nicht doppelt zeigen */
+}
+
+/* ---------- Klein ---------- */
+
+@media (max-width: 30rem) {
+  main {
+    padding-top: 1.75rem;
+  }
+
+  .marke span {
+    font-size: 1rem;
+  }
+
+  .angaben div {
+    grid-template-columns: 1fr;
+    gap: 0.15rem;
+  }
+
+  .geraeteliste li {
+    grid-template-columns: 3.25rem 1fr;
+  }
+
+  .geraeteliste li > :last-child {
+    grid-column: 2;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    scroll-behavior: auto !important;
+  }
+}
+
+fieldset > .hinweis,
+fieldset > .hinweis-stark {
+  margin-bottom: 1rem;
+}

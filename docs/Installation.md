@@ -72,6 +72,8 @@ Wichtig in `.env`:
 | `PORT` | optional, Host-Port für nginx (Vorgabe `3100`, nur auf `127.0.0.1`) |
 | `INSTANZ_NAME` | Vorgabename, später im Admin-Panel änderbar |
 | `MAIL_FROM`, `SMTP_*` | Absenderadresse und SMTP-Zugang des Postfachs. ALL-INKL: Host `w022519c.kasserver.com`, Port 587 (STARTTLS); `SMTP_USER` ist der Postfach-Login aus dem KAS (meist nicht die Mailadresse). Werte im KAS beim Postfach prüfen |
+| `ALTCHA` | Spam-Schutz im Anmeldeformular: `web` (Vorgabe, Pflicht für die Webseite), `alle` (auch für die App, sobald sie es kann), `aus` |
+| `QUELLCODE_URL` | optional, Link zum Quellcode im Fuß der Webseite (AGPL: wer die Software verändert betreibt, muss den Quellcode anbieten) |
 | `ANDROID_*`, `IOS_APP_ID` | später für App Links der Ortsfunk-App |
 
 ## 4. Starten und nginx einrichten
@@ -83,7 +85,8 @@ docker compose ps
 docker compose logs -f backend
 ```
 
-Der Dienst hört nur auf `127.0.0.1:3100` (nicht öffentlich). Test **auf dem Server**: `curl -i http://127.0.0.1:3100/api/health` muss `200` liefern.
+Es laufen zwei Container: `web` (nginx mit der Webseite für Gäste) und dahinter `backend` (API, Admin-Panel, Jobs). Nach außen hört nur `web`, und zwar nur auf `127.0.0.1:3100` (nicht öffentlich); er reicht `/api`, `/admin` und die übrigen Backend-Pfade an `backend` weiter und begrenzt Anmeldungen und Login-Versuche je IP-Adresse (Rate-Limit).
+Der Dienst ist also nur lokal erreichbar. Test **auf dem Server**: `curl -i http://127.0.0.1:3100/api/health` muss `200` liefern.
 Beim ersten Start dauert es etwa 40 Sekunden (Migration). Dann nginx (alle Befehle ebenfalls auf dem Server, per SSH):
 
 0. Wo liegt die Konfiguration? `sudo nginx -T | grep -E "include|configuration file"` zeigt es. Üblich unter Debian/Ubuntu: `/etc/nginx/sites-available/` plus Link in `sites-enabled/`, sonst `/etc/nginx/conf.d/`.
@@ -103,13 +106,14 @@ curl -i https://reparierbar.kremmener.info/api/health
 curl -s https://reparierbar.kremmener.info/api/globals/einstellungen | head -c 300
 ```
 
-Dann im Browser `https://reparierbar.kremmener.info/admin` öffnen.
+Dann im Browser `https://reparierbar.kremmener.info` (Webseite für Gäste) und `https://reparierbar.kremmener.info/admin` (Admin-Panel) öffnen.
 
 Eingrenzen, wenn es nicht klappt (von innen nach außen):
 
 | Test | Wo | Bedeutet |
 |---|---|---|
-| `curl -i http://127.0.0.1:3100/api/health` | Server | Dienst läuft (sonst `docker compose logs backend`) |
+| `curl -i http://127.0.0.1:3100/healthz` | Server | Webseiten-Container läuft (sonst `docker compose logs web`) |
+| `curl -i http://127.0.0.1:3100/api/health` | Server | Backend läuft und ist über `web` erreichbar (502 = Backend startet noch oder ist abgestürzt: `docker compose logs backend`) |
 | `curl -i -H "Host: reparierbar.kremmener.info" http://127.0.0.1/api/health` | Server | nginx leitet richtig weiter (404/Directus-Seite = Site nicht aktiv, `server_name` falsch) |
 | `curl -v http://reparierbar.kremmener.info/api/health` | Mac | von außen erreichbar (Timeout = Firewall, auch im Strato-Kundenbereich prüfen) |
 | `dig +short reparierbar.kremmener.info @8.8.8.8` | Mac | DNS stimmt (alte oder keine IP = A-Record/Name prüfen, warten) |
@@ -156,3 +160,5 @@ Eingrenzen, wenn es nicht klappt (von innen nach außen):
 | Uploads schlagen fehl (413) | `client_max_body_size` in nginx zu klein |
 | Mails kommen nicht an | `SMTP_*`, `MAIL_FROM` (Absenderdomain, SPF/DKIM beim Mailanbieter) prüfen |
 | Container startet nicht | `docker compose logs backend`; häufig fehlt `PAYLOAD_SECRET` |
+| „Zu viele Anfragen“ (429) beim Testen | Rate-Limit im `web`-Container (6 Anmeldungen bzw. 10 Logins je Minute und IP); eine Minute warten |
+| „Ich bin kein Roboter“ hängt oder schlägt fehl | Browser zu alt (ohne Web Crypto) oder Uhr des Servers falsch; zum Eingrenzen vorübergehend `ALTCHA=aus` |

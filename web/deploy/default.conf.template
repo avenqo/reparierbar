@@ -1,0 +1,84 @@
+# nginx im web-Container: liefert die Webseite aus und reicht alles, was dem Backend gehört, an den
+# backend-Container weiter. Davor steht der nginx des Servers mit TLS (deploy/nginx.conf.beispiel).
+
+# Echte Client-IP aus dem vorgeschalteten nginx übernehmen (nur aus privaten Netzen, also Host/Docker)
+set_real_ip_from 127.0.0.1;
+set_real_ip_from 10.0.0.0/8;
+set_real_ip_from 172.16.0.0/12;
+set_real_ip_from 192.168.0.0/16;
+real_ip_header X-Forwarded-For;
+real_ip_recursive on;
+
+# Rate-Limits gegen Missbrauch: Anmeldungen, Login, Passwort vergessen, „Das war ich nicht“
+limit_req_zone $binary_remote_addr zone=gast:10m rate=6r/m;
+limit_req_zone $binary_remote_addr zone=login:10m rate=10r/m;
+limit_req_status 429;
+
+map $http_x_forwarded_proto $weiter_proto {
+    default $http_x_forwarded_proto;
+    ''      $scheme;
+}
+
+server {
+    listen 8080;
+    server_name _;
+    server_tokens off;
+    client_max_body_size 25m;
+
+    # Docker-DNS: Backend-IP bei jedem Neustart des Containers neu auflösen
+    resolver 127.0.0.11 valid=30s ipv6=off;
+    set $backend ${BACKEND_URL};
+
+    proxy_http_version 1.1;
+    proxy_set_header Host $host;
+    proxy_set_header X-Forwarded-Proto $weiter_proto;
+    proxy_set_header X-Forwarded-For $remote_addr;
+    proxy_read_timeout 120s;
+
+    # --- Backend: API, Admin-Panel und dessen Dateien, Logo, App Links ---
+    location = /api/gast/anfrage            { limit_req zone=gast burst=5 nodelay;  proxy_pass $backend; }
+    location = /api/gast/das-war-ich-nicht  { limit_req zone=gast burst=5 nodelay;  proxy_pass $backend; }
+    location = /api/benutzer/login          { limit_req zone=login burst=5 nodelay; proxy_pass $backend; }
+    location = /api/benutzer/forgot-password { limit_req zone=login burst=3 nodelay; proxy_pass $backend; }
+    location /api/        { proxy_pass $backend; }
+    location /admin       { proxy_pass $backend; }
+    location /_next/      { proxy_pass $backend; }
+    location = /logo.svg  { proxy_pass $backend; }
+    location /.well-known/ { proxy_pass $backend; }
+
+    # --- Webseite (Single-Page-App) ---
+    root /usr/share/nginx/html;
+
+    add_header X-Content-Type-Options nosniff always;
+    add_header Referrer-Policy no-referrer always;
+    add_header X-Frame-Options SAMEORIGIN always;
+
+    # Gebaute Dateien tragen einen Hash im Namen und ändern sich nie
+    location /assets/ {
+        add_header Cache-Control "public, max-age=31536000, immutable";
+        add_header Referrer-Policy no-referrer always;
+        add_header X-Content-Type-Options nosniff always;
+        try_files $uri =404;
+    }
+
+    # Persönliche Links: nie in Suchmaschinen, kein Cache
+    location /a/ {
+        add_header X-Robots-Tag "noindex, nofollow" always;
+        add_header Cache-Control "no-store" always;
+        add_header Referrer-Policy no-referrer always;
+        try_files /index.html =404;
+    }
+
+    location = /healthz {
+        access_log off;
+        default_type text/plain;
+        return 200 "ok\n";
+    }
+
+    location / {
+        add_header Cache-Control "no-cache" always;
+        add_header Referrer-Policy no-referrer always;
+        add_header X-Content-Type-Options nosniff always;
+        try_files $uri /index.html;
+    }
+}

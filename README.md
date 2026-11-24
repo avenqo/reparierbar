@@ -21,11 +21,11 @@ Das ausführliche Konzept steht in [`docs/ReparierBar-Konzept.md`](docs/Reparier
 | Ordner | Inhalt |
 | --- | --- |
 | [`backend/`](backend) | Payload 3 auf Next.js: REST-API, Admin-Panel, Jobs. SQLite-Datenbank, Bilder im Dateisystem. |
-| [`web/`](web) | Web-Frontend für Gäste und Reparistas – kommt später ([Plan](web/README.md)). |
+| [`web/`](web) | Webseite für Gäste: Termine und Belegung, Anmeldung mit Fotos, „Meine Anfrage“ über den persönlichen Link. Vite + React, ausgeliefert von nginx, der vor dem Backend steht ([mehr](web/README.md)). |
 | [`openapi/`](openapi) | Vertrag der Fach- und der benötigten Standard-Endpunkte; Grundlage für Web-Frontend und Dart-Client der Ortsfunk-App. |
 | [`docs/`](docs) | Konzept, [Ortsfunk-Spezifikation](docs/Ortsfunk-Spezifikation.md), [Datenschutz-Vorlage](docs/Datenschutz-Vorlage.md), [Installation auf einem Server](docs/Installation.md). |
 
-Frontends sprechen nur die REST-API an. Das Admin-Panel unter `/admin` reicht für den Anfang für Reparistas und Admins.
+Frontends sprechen nur die REST-API an. Reparistas und Admins arbeiten vorerst im Admin-Panel unter `/admin`.
 
 ## Mit Docker starten
 
@@ -34,7 +34,7 @@ cp .env.example .env     # PAYLOAD_SECRET (langer Zufallswert), PUBLIC_URL, INST
 docker compose up -d --build
 ```
 
-Der Dienst hört auf `127.0.0.1:3100` (hinter einen Reverse Proxy mit TLS stellen). Beim Start laufen die Datenbank-Migrationen. Die SQLite-Datei und die Bilder liegen im Volume `daten`.
+Nach außen hört nur der `web`-Container auf `127.0.0.1:3100` (hinter einen Reverse Proxy mit TLS stellen); er liefert die Webseite aus und reicht `/api`, `/admin` usw. an das Backend weiter. Beim Start laufen die Datenbank-Migrationen. Die SQLite-Datei und die Bilder liegen im Volume `daten`.
 
 Danach `PUBLIC_URL/admin` öffnen: Der erste angelegte Benutzer wird Admin. Dann unter *Einstellungen* Name, Farben und Standardzeiten setzen, unter *Veranstaltungen* die Termine anlegen und unter *Benutzer* die Reparistas einladen (Passwort setzen sie über „Passwort vergessen“). Gerätekategorien werden beim ersten Start vorbelegt und sind frei pflegbar.
 
@@ -60,6 +60,15 @@ npm run generate:types        # nach Schema-Änderungen
 npm run migrate:create        # Migration für Schema-Änderungen erzeugen und einchecken
 ```
 
+Webseite (zweites Terminal, Backend läuft auf Port 3000):
+
+```bash
+cd web
+npm install
+npm run dev                   # http://localhost:5173 – leitet /api, /admin usw. an das Backend weiter
+npm test && npm run build
+```
+
 Ohne `SMTP_HOST` werden keine Mails verschickt. Sie erscheinen als Jobs in der Jobs-Collection (Admin-Panel, Gruppe „System“), Fehler ebenfalls.
 
 ## Schnittstelle in Kürze
@@ -69,6 +78,7 @@ Ohne `SMTP_HOST` werden keine Mails verschickt. Sie erscheinen als Jobs in der J
 | öffentlich | `GET /api/globals/einstellungen` | Name, Farben, Standardzeiten |
 | öffentlich | `GET /api/veranstaltungen`, `/api/geraetekategorien` | Termine und Auswahllisten |
 | öffentlich | `GET /api/veranstaltungen/:id/belegung` | Belegung ohne Personendaten |
+| Gast | `GET /api/gast/altcha` | ALTCHA-Aufgabe (Spam-Schutz) für das Anmeldeformular |
 | Gast | `POST /api/gast/anfrage` | Anfrage ohne Login, Antwort mit persönlichem Link |
 | Gast per Link | `GET`/`PATCH /api/gast/auftrag`, `…/bilder`, `…/vorschlag/annehmen\|ablehnen`, `…/stornieren` | eigenen Auftrag verwalten |
 | Reparista | `POST /api/auftraege/telefon`, `/:id/bestaetigen\|gegenvorschlag\|termin\|uebernehmen\|abgeben\|abschliessen\|stornieren` | Statuswechsel |
@@ -79,11 +89,12 @@ Alle Details: [`openapi/openapi.yaml`](openapi/openapi.yaml).
 
 ## Stand
 
-Umgesetzt ist das Backend aus Stufe 1 des Konzepts. Typecheck, Unit-Tests, ein Ende-zu-Ende-Test (20 Prüfungen) und ein Jobs-Test laufen gegen SQLite durch. Der Docker-Build wurde noch nicht ausgeführt.
+Umgesetzt sind das Backend aus Stufe 1 des Konzepts und die Webseite für Gäste mit ALTCHA. Typecheck, Unit-Tests, ein Ende-zu-Ende-Test (22 Prüfungen) und ein Jobs-Test laufen gegen SQLite durch; die Webseite wurde im Browser gegen das Backend im Produktionsmodus hinter der nginx-Konfiguration des `web`-Containers durchgespielt. Die Docker-Images wurden noch nicht gebaut.
 
 Offen:
 
-- Web-Frontend (`web/`), Dart-Client und Bereich „Repair Café“ in der Ortsfunk-App
+- Reparista-Ansichten in der Webseite (Auftragsübersicht, Tagesliste, Statuswechsel); bis dahin Admin-Panel
+- Dart-Client und Bereich „Repair Café“ in der Ortsfunk-App
 - Admin-Ansicht für die Tagesliste (der Endpunkt existiert)
 - Push-Benachrichtigungen, Reparaturstatistik
 - Impressum, Datenschutzhinweise, AV-Verträge je Betreiber
