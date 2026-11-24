@@ -79,6 +79,12 @@ components:
           type: boolean
           description: Pflicht, sobald Kontaktdaten angegeben werden
         kanal: { type: string, enum: [APP, WEB] }
+        altcha:
+          type: string
+          description: |
+            Lösung der ALTCHA-Aufgabe aus `GET /gast/altcha` (Base64-JSON `{ challenge, solution }`, so wie das
+            ALTCHA-Widget sie liefert). Pflicht bei `kanal: WEB` (Vorgabe `ALTCHA=web`) bzw. immer bei `ALTCHA=alle`.
+            Jede Lösung gilt einmal.
     TelefonAnfrage:
       allOf:
         - $ref: '#/components/schemas/Anfrage'
@@ -286,6 +292,19 @@ paths:
                         typ: { type: string, nullable: true }
                         status: { type: string, enum: [ANGEFRAGT, BESTAETIGT] }
         '404': { $ref: '#/components/responses/Fehler' }
+  /gast/altcha:
+    get:
+      tags: [Gast]
+      summary: ALTCHA-Aufgabe (Spam-Schutz ohne Cookies) für das Anmeldeformular
+      description: |
+        Proof-of-Work-Aufgabe, 30 Minuten gültig. Für das ALTCHA-Widget (`challenge`-Attribut bzw. Abruf per URL);
+        die Lösung geht als `altcha` an `POST /gast/anfrage`.
+      responses:
+        '200':
+          description: Aufgabe (Format von altcha-lib v2)
+          content:
+            application/json:
+              schema: { type: object, additionalProperties: true }
   /gast/anfrage:
     post:
       tags: [Gast]
@@ -310,6 +329,7 @@ paths:
                   status: { $ref: '#/components/schemas/Status' }
                   schluessel: { type: string }
                   link: { type: string, format: uri }
+        '403': { $ref: '#/components/responses/Fehler' }
         '422': { $ref: '#/components/responses/Fehler' }
         '429': { $ref: '#/components/responses/Fehler' }
   /gast/das-war-ich-nicht:

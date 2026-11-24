@@ -3,6 +3,8 @@
 import assert from 'node:assert/strict'
 import { createHmac } from 'node:crypto'
 import sharp from 'sharp'
+import { solveChallenge } from 'altcha-lib'
+import { deriveKey } from 'altcha-lib/algorithms/pbkdf2'
 
 const BASE = process.env.BASE || 'http://localhost:3000'
 const SECRET = process.env.PAYLOAD_SECRET
@@ -68,6 +70,19 @@ r = await api('/gast/anfrage', { method: 'POST', body: anfrage({ hersteller: 'Bo
 erwarte(r, 201, 'Gast-Anfrage ohne E-Mail')
 const g2 = r.daten
 ok(`Gast-Anfragen angelegt (${g1.nummer} mit, ${g2.nummer} ohne Reservierung)`)
+
+// ALTCHA: Pflicht für die Webseite (kanal WEB), die App bleibt bei der Vorgabe ALTCHA=web ausgenommen
+r = await api('/gast/anfrage', { method: 'POST', body: anfrage({ kanal: 'WEB' }) })
+erwarte(r, 403, 'Web-Anfrage ohne ALTCHA')
+r = await api('/gast/altcha')
+erwarte(r, 200, 'ALTCHA-Aufgabe')
+assert.equal(r.res.headers.get('cache-control'), 'no-store')
+const altcha = Buffer.from(JSON.stringify({ challenge: r.daten, solution: await solveChallenge({ challenge: r.daten, deriveKey }) })).toString('base64')
+r = await api('/gast/anfrage', { method: 'POST', body: anfrage({ kanal: 'WEB', altcha }) })
+erwarte(r, 201, 'Web-Anfrage mit ALTCHA')
+r = await api('/gast/anfrage', { method: 'POST', body: anfrage({ kanal: 'WEB', altcha }) })
+erwarte(r, 403, 'ALTCHA-Lösung zweimal')
+ok('ALTCHA: Web-Anfragen nur mit gelöster Aufgabe, jede Lösung nur einmal')
 
 r = await api('/gast/auftrag')
 erwarte(r, 401, 'ohne Schlüssel')

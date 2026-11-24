@@ -2,6 +2,7 @@ import { addDataAndFileToRequest, type Endpoint, type PayloadRequest } from 'pay
 import { readFile } from 'node:fs/promises'
 import path from 'node:path'
 import { relId } from '../access'
+import { altchaModus, neueAufgabe, pruefeAltcha } from '../lib/altcha'
 import type { Auftrag, Bilder } from '../lib/typen'
 import { ladeGastAuftrag, kurzSicht, legeAuftragAn, leseAnfrage, mitTransaktion, uebergang, type Status } from '../lib/auftrag'
 import { einwilligungVersion, ladeEinstellungen } from '../lib/einstellungen'
@@ -63,8 +64,11 @@ const anfrage: Endpoint = {
   method: 'post',
   handler: async (req) => {
     const body = await lies(req)
+    const kanal = body.kanal === 'WEB' ? 'WEB' : 'APP'
     const e = leseAnfrage(body, false)
-    const r = await legeAuftragAn(req, e, { kanal: body.kanal === 'WEB' ? 'WEB' : 'APP' })
+    const modus = altchaModus()
+    if (modus === 'alle' || (modus === 'web' && kanal === 'WEB')) await pruefeAltcha(body.altcha)
+    const r = await legeAuftragAn(req, e, { kanal })
     return jsonAntwort(
       {
         nummer: r.auftrag.nummer,
@@ -75,6 +79,13 @@ const anfrage: Endpoint = {
       201,
     )
   },
+}
+
+/** ALTCHA-Aufgabe für das Anmeldeformular (Widget-Attribut `challenge` bzw. `challengeurl`). */
+const altcha: Endpoint = {
+  path: '/gast/altcha',
+  method: 'get',
+  handler: async () => Response.json(await neueAufgabe(), { headers: { 'Cache-Control': 'no-store' } }),
 }
 
 const dasWarIchNicht: Endpoint = {
@@ -313,6 +324,7 @@ const stornieren: Endpoint = {
 }
 
 export const gastEndpoints: Endpoint[] = [
+  altcha,
   anfrage,
   dasWarIchNicht,
   auftragLesen,

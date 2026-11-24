@@ -5,6 +5,7 @@ const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replac
 /** Markdown → HTML für Impressum und Datenschutz. Rohes HTML wird maskiert, nur sichere Link-Ziele zugelassen. */
 const marked = new Marked({
   gfm: true,
+  breaks: true, // Adressen im Impressum stehen meist zeilenweise
   renderer: {
     html: ({ text }) => esc(text),
     link({ href, title, tokens }) {

@@ -49,6 +49,7 @@ export default buildConfig({
   secret: process.env.PAYLOAD_SECRET || '',
   admin: {
     user: 'benutzer',
+    avatar: 'default', // kein Gravatar: keine Anfragen an Dritte mit Hash der E-Mail-Adresse
     importMap: { baseDir: path.resolve(dirname) },
     meta: { icons: [{ rel: 'icon', type: 'image/svg+xml', url: '/logo.svg' }], titleSuffix: ` – ${process.env.INSTANZ_NAME || 'ReparierBar'}` },
     components: { beforeLogin: ['/components/RechtlicheLinks#RechtlicheLinks'], beforeDashboard: ['/components/RechtlicheLinks#RechtlicheLinks'], graphics: { Logo: '/components/Logo#Logo', Icon: '/components/Icon#Icon' } },
