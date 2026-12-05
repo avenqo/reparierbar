@@ -1,5 +1,5 @@
 import type { Endpoint } from 'payload'
-import { istAdmin, relId } from '../access'
+import { relId } from '../access'
 import type { Geraetekategorie } from '../lib/typen'
 import { ladeVeranstaltung } from '../lib/auftrag'
 import { jsonAntwort, routenId } from '../lib/eingabe'
@@ -50,7 +50,7 @@ export const tageslisteEndpoint: Endpoint = {
   path: '/:id/tagesliste',
   method: 'get',
   handler: async (req) => {
-    const user = braucheReparista(req)
+    braucheReparista(req)
     const v = await ladeVeranstaltung(req, routenId(req))
     const res = await req.payload.find({
       collection: 'auftraege',
@@ -66,8 +66,6 @@ export const tageslisteEndpoint: Endpoint = {
       : { docs: [] }
     const liste = res.docs
       .map((a) => {
-        const verantwortlichId = relId(a.verantwortlich)
-        const darfKontakt = istAdmin(user) || (verantwortlichId !== null && String(verantwortlichId) === String(user.id))
         const ankunft = a.status === 'BESTAETIGT' ? a.terminAnkunft : (a.wunschAnkunft ?? null)
         return {
           id: a.id,
@@ -82,7 +80,7 @@ export const tageslisteEndpoint: Endpoint = {
           verantwortlich: typeof a.verantwortlich === 'object' && a.verantwortlich ? { id: a.verantwortlich.id, name: a.verantwortlich.name } : null,
           vertretungGesucht: Boolean(a.vertretungGesucht),
           emailVorhanden: Boolean(a.emailVorhanden),
-          kontakt: darfKontakt ? { name: a.kontakt?.name ?? null, email: a.kontakt?.email ?? null, telefon: a.kontakt?.telefon ?? null } : null,
+          kontakt: { name: a.kontakt?.name ?? null, email: a.kontakt?.email ?? null, telefon: a.kontakt?.telefon ?? null },
           notizen: notizen.docs
             .filter((n) => String(relId(n.auftrag)) === String(a.id))
             .map((n) => ({ id: n.id, text: n.text, link: n.link ?? null, autor: typeof n.autor === 'object' && n.autor ? n.autor.name : null })),

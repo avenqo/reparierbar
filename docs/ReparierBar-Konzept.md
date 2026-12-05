@@ -13,7 +13,7 @@ Festgelegte Rahmenbedingungen:
 - Wie viele Reparaturen parallel laufen, ergibt sich von selbst: Jeder Reparista sagt nur so viele Termine zu, wie er schafft. Ein bestätigter Termin heißt: Es ist jemand da.
 - Wer einen Termin bestätigt oder einen Gegenvorschlag macht, wird Verantwortlicher – man meldet sich nur, wenn einem der Termin passt. Die Historie zeigt, wer wann zugesagt hat.
 - Selbstanmeldung geht auch ohne E-Mail, dann aber ohne Reservierung. Trägt ein Reparista eine telefonische Anmeldung ein, darf er alle Felder setzen, auch einen bestätigten Termin.
-- Die öffentliche Belegung zeigt Gerätekategorie, Hersteller und Typ, aber keine Personendaten. Kontaktdaten sehen nur der verantwortliche Reparista und Admins.
+- Die öffentliche Belegung zeigt Gerätekategorie, Hersteller und Typ, aber keine Personendaten. Kontaktdaten sehen nur angemeldete Reparistas und Admins, damit sie vor einer Zusage Rückfragen stellen können.
 
 ## Rollen und Rechte
 
@@ -31,7 +31,7 @@ Gäste müssen sich nicht authentifizieren: kein Konto, kein Passwort, kein Best
 | Gegenvorschlag machen (wird Verantwortlicher; nur mit E-Mail) | – | ja, alle | ja |
 | Auftrag ohne Termin übernehmen, Verantwortung abgeben | – | ja | ja |
 | Termin direkt ändern | – | ja, alle | ja |
-| Kontaktdaten sehen | eigene | als Verantwortlicher | ja |
+| Kontaktdaten sehen | eigene | ja, alle | ja |
 | Recherche-Notizen und Links ablegen und lesen | – | ja | ja |
 | Historie ansehen | – | ja | ja |
 | Veranstaltungen pflegen | – | – | ja |
@@ -82,11 +82,11 @@ Umgesetzt wird mit Payload 3, demselben Stack wie Beirat-dabei. Datenhaltung, Be
 
 ## Datenmodell
 
-Jede frühere Tabelle wird eine Payload-Collection, Fremdschlüssel werden Relationen. Kontaktdaten sind eine Feldgruppe im Auftrag mit eigenem Lese-Recht, damit nur Verantwortlicher und Admin sie sehen. Payload löscht abhängige Dokumente nicht von selbst mit; das übernimmt ein `beforeDelete`-Hook am Auftrag.
+Jede frühere Tabelle wird eine Payload-Collection, Fremdschlüssel werden Relationen. Kontaktdaten sind eine Feldgruppe im Auftrag mit eigenem Lese-Recht, damit nur Reparistas und Admins sie sehen, nie Gäste oder die öffentliche API. Payload löscht abhängige Dokumente nicht von selbst mit; das übernimmt ein `beforeDelete`-Hook am Auftrag.
 
 | Collection | Wichtige Felder | Rechte und Hinweise |
 | --- | --- | --- |
-| `auftraege` | nummer (RC-2026-0042), status, kanal (APP, WEB, TELEFON), angelegtVon, geraetekategorie, hersteller, typ, fehlerbeschreibung, veranstaltung, wunschAnkunft, terminAnkunft, vorschlagAnkunft, dauerMinuten (60), verantwortlich, vertretungGesucht, erinnertFuer, linkSchluesselHash, ergebnis; Gruppe `kontakt` (name, email, telefon, einwilligungAm) | `status` und Termine: Update-Recht false, nur Fach-Endpunkte ändern sie; `kontakt` lesbar für Verantwortlichen und Admin; `linkSchluesselHash` versteckt |
+| `auftraege` | nummer (RC-2026-0042), status, kanal (APP, WEB, TELEFON), angelegtVon, geraetekategorie, hersteller, typ, fehlerbeschreibung, veranstaltung, wunschAnkunft, terminAnkunft, vorschlagAnkunft, dauerMinuten (60), verantwortlich, vertretungGesucht, erinnertFuer, linkSchluesselHash, ergebnis; Gruppe `kontakt` (name, email, telefon, einwilligungAm) | `status` und Termine: Update-Recht false, nur Fach-Endpunkte ändern sie; `kontakt` lesbar für alle Reparistas und Admins; `linkSchluesselHash` versteckt |
 | `bilder` | Upload-Collection; auftrag, reihenfolge | höchstens 3 je Auftrag (Hook); Dateien nur mit Lese-Recht |
 | `notizen` | auftrag, autor, text, link | für alle Reparistas lesbar und anlegbar |
 | `ereignisse` | auftrag, zeitpunkt, akteurTyp (GAST, BENUTZER, SYSTEM), akteur, aktion, vorher, nachher (JSON) | Historie; über die API nur lesbar, nur Hooks schreiben |
@@ -149,7 +149,7 @@ Payload stellt Standard-Endpunkte unter `/api/<collection>` bereit; die Fachlogi
 | Gast per Link | `POST /api/gast/auftrag/stornieren` | eigener | Anfrage zurückziehen |
 | Login | `POST /api/benutzer/login` · `/logout` · `/refresh-token` | Standard | nur Reparistas und Admins |
 | Login | `POST /api/benutzer/forgot-password` · `/reset-password` | Standard | Reset und Einladung per Mail-Link |
-| Reparista | `GET /api/auftraege?where[...]` | Standard | Übersicht neu, übernommen, „Vertretung gesucht“; Kontakt nur als Verantwortlicher |
+| Reparista | `GET /api/auftraege?where[...]` | Standard | Übersicht neu, übernommen, „Vertretung gesucht“; mit Kontakt für Rückfragen |
 | Reparista | `POST /api/auftraege/telefon` | eigener | telefonische Anmeldung, alle Felder inkl. bestätigtem Termin |
 | Reparista | `GET /api/veranstaltungen/:id/tagesliste` | eigener | alle Geräte des Tages mit Ankunftszeit und Notizen |
 | Reparista | `POST /api/auftraege/:id/bestaetigen` | eigener | Wunsch-Ankunftszeit zusagen, wird Verantwortlicher; Warnung bei Überschneidung |
@@ -204,7 +204,7 @@ Der Dienst speichert so wenig Personendaten wie möglich und zeigt sie nur denen
 - **Kein Login für Gäste:** Der persönliche Link ersetzt jede Anmeldung. Sein Schlüssel liegt in der DB nur als SHA-256-Hash.
 - **Datensparsamkeit:** Name, E-Mail und Telefon sind optional; ein Vorname reicht. Die Einwilligung wird mit Zeitstempel gespeichert.
 - **Öffentliche Belegung:** Ankunftszeit, Gerätekategorie, Hersteller, Typ und Status. Keine Namen, keine Fehlerbeschreibung, keine Bilder. Hersteller und Typ sind auf 60 Zeichen begrenzt; das Formular weist darauf hin, dass sie öffentlich sichtbar sind.
-- **Sichtbarkeit intern:** Die Feldgruppe `kontakt` ist nur für den Verantwortlichen und Admins lesbar; andere Reparistas sehen „E-Mail vorhanden: ja“.
+- **Sichtbarkeit intern:** Die Feldgruppe `kontakt` ist für alle angemeldeten Reparistas und Admins lesbar, damit sie vor einer Zusage Rückfragen stellen können. Gäste und die öffentliche API sehen sie nie. Einwilligungstext und Datenschutzhinweise nennen diesen Empfängerkreis.
 - **Local API:** Payloads Local API umgeht Rechte standardmäßig. Die Fach-Endpunkte prüfen deshalb selbst, wer handeln darf, und nutzen `overrideAccess` nur gezielt danach.
 - **Historie ohne Klartext:** Änderungen an Kontaktfeldern werden nur als „E-Mail geändert“ protokolliert, ohne alten und neuen Wert.
 - **Löschfrist:** Kontakt und Bilder werden 12 Monate nach dem Termin (ohne Termin: nach der Veranstaltung) durch einen geplanten Job gelöscht. Gerätekategorie und Ergebnis bleiben anonym für die Reparaturstatistik.

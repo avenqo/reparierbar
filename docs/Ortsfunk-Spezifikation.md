@@ -119,7 +119,7 @@ Absenden: `POST /gast/anfrage` mit `kanal: "APP"`. Antwort `201`: `nummer`, `sta
 - Zeile: Nummer, Kategorie/Hersteller/Typ, Zeit (`terminAnkunft` sonst `wunschAnkunft`), Status-Chip, Verantwortlicher.
 - Detail: `GET /auftraege/{id}?depth=0` plus Notizen `GET /notizen?where[auftrag][equals]=<id>&sort=createdAt` und Historie `GET /ereignisse?where[auftrag][equals]=<id>&sort=zeitpunkt`.
   Fotos über `GET /bilder?where[auftrag][equals]=<id>` und `GET /bilder/file/<dateiname>` (Vorschau-Größe `sizes.vorschau`), Header `Authorization`.
-- `kontakt` ist **nur für den Verantwortlichen (und Admins)** gefüllt. Fehlt es, kein Kontaktbereich zeigen. `emailVorhanden` sagt, ob eine Mail-Adresse hinterlegt ist.
+- `kontakt` ist für **alle Reparistas** gefüllt, damit sie vor einer Zusage Rückfragen stellen können. Sind alle Felder leer, kein Kontaktbereich zeigen. `emailVorhanden` sagt, ob eine Mail-Adresse hinterlegt ist.
 - **Tagesliste:** `GET /veranstaltungen/{id}/tagesliste` – alle Geräte des Tages nach Ankunft, mit Notizen. Taugt als Ansicht am Veranstaltungstag.
 
 ### 4.10 Reparista: Aktionen (Statuswechsel)
@@ -179,7 +179,7 @@ Telefonische Anmeldung ohne E-Mail: der Gast kann nur mündlich informiert werde
 2. Anmeldung mit E-Mail und Wunschzeit funktioniert nur mit angehakter Einwilligung; der Text entspricht dem Server. Ohne E-Mail wird die Wunschzeit abgelehnt (Hinweis im Formular).
 3. Bestätigungsmail → Link öffnet die App direkt im Auftrag (Android und iOS). Gegenvorschlag-Link und „Das war ich nicht“-Link funktionieren.
 4. Reparista meldet sich an, bestätigt einen Auftrag; ein zweiter Reparista erhält bei gleichzeitiger Aktion 409 und eine verständliche Meldung.
-5. Kontaktdaten sind für Nicht-Verantwortliche nicht sichtbar.
+5. Kontaktdaten sind für alle angemeldeten Reparistas sichtbar, für Gäste und ohne Anmeldung nie.
 6. Name, Farben, Logo ändern sich, wenn der Admin die Einstellungen ändert, ohne App-Update.
 7. Impressum und Datenschutz werden angezeigt (Text oder externe URL).
 8. In keinem Log und keinem Crash-Report tauchen Schlüssel, Token, Passwörter oder Kontaktdaten auf.

@@ -1,17 +1,8 @@
-import type { CollectionConfig, FieldAccess } from 'payload'
-import { feldNiemand, feldNurReparista, istAdmin, istReparista, relId } from '../access'
+import type { CollectionConfig } from 'payload'
+import { feldNiemand, feldNurReparista, istAdmin, istReparista } from '../access'
 import { datumBerlin } from '../lib/zeit'
 import { auftragEndpoints } from '../endpoints/auftraege'
 import { ladeEinstellungen } from '../lib/einstellungen'
-
-/** Kontaktdaten: nur der Verantwortliche und Admins. */
-const kontaktLesen: FieldAccess = ({ req, doc }) => {
-  const user = req.user
-  if (!istReparista(user)) return false
-  if (istAdmin(user)) return true
-  const verantwortlich = relId((doc as { verantwortlich?: unknown } | undefined)?.verantwortlich)
-  return verantwortlich !== null && String(verantwortlich) === String(user?.id)
-}
 
 /** Status und Termine ändern nur die Fach-Endpunkte (Local API mit overrideAccess). */
 const nurEndpunkte = { create: feldNiemand, update: feldNiemand }
@@ -129,8 +120,8 @@ export const Auftraege: CollectionConfig = {
     {
       name: 'kontakt',
       type: 'group',
-      label: 'Kontakt (nur Verantwortlicher und Admins)',
-      access: { read: kontaktLesen, create: feldNiemand, update: feldNiemand },
+      label: 'Kontakt (für alle Reparistas sichtbar)',
+      access: { read: feldNurReparista, create: feldNiemand, update: feldNiemand },
       fields: [
         { name: 'name', type: 'text', maxLength: 100, label: 'Name' },
         { name: 'email', type: 'email', index: true, label: 'E-Mail' },

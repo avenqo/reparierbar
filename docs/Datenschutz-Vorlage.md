@@ -27,7 +27,7 @@ Rechtsgrundlage ist Ihre **Einwilligung** (Art. 6 Abs. 1 lit. a DSGVO) für Name
 ## Empfänger und Hosting
 
 Der Server steht bei [Hoster, Standort, Auftragsverarbeitungsvertrag vorhanden]. E-Mails verschicken wir über [Mail-Anbieter]. Es gibt keine Weitergabe zu Werbezwecken und kein Tracking.
-Ehrenamtliche („Reparistas“) sehen Ihre Kontaktdaten nur, wenn sie für Ihre Anfrage verantwortlich sind; Administratoren sehen sie immer.
+Alle ehrenamtlichen Reparaturhelferinnen und -helfer („Reparistas“) des Repair Cafés und das Orga-Team können Ihre Kontaktdaten sehen, sobald sie angemeldet sind. So kann jemand vor der Zusage bei Ihnen nachfragen, etwa zum Gerät oder zum Fehler. Außerhalb dieses Kreises geben wir Ihre Kontaktdaten nicht weiter.
 
 ## Cookies und Tracking
 

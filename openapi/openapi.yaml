@@ -203,7 +203,7 @@ components:
       description: |
         Auftrag aus der Standard-API (nur Reparista/Admin). Zeitfelder kommen hier als UTC-Zeitstempel
         (`date-time`), nicht als `HH:mm`; für die Anzeige nach Europe/Berlin umrechnen. Mit `depth=0`
-        sind Beziehungen reine IDs. `kontakt` fehlt für Reparistas, die nicht verantwortlich sind.
+        sind Beziehungen reine IDs. `kontakt` sehen alle Reparistas, auch ohne Verantwortung für den Auftrag.
       properties:
         id: { type: integer }
         nummer: { type: string }
@@ -468,7 +468,7 @@ paths:
     get:
       tags: [Reparista]
       summary: Alle Geräte des Tages mit Ankunftszeit und Notizen
-      description: "Kontaktdaten nur für Aufträge, für die der Reparista verantwortlich ist (Admins: alle)."
+      description: Mit Kontaktdaten zu allen Aufträgen (für alle Reparistas).
       security: [{ benutzerJwt: [] }]
       parameters: [{ $ref: '#/components/parameters/id' }]
       responses:
