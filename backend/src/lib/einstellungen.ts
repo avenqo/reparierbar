@@ -34,7 +34,7 @@ export const STANDARD: Instanz = {
   impressum: null,
   datenschutz: null,
   einwilligungstext:
-    'Ich bin damit einverstanden, dass meine Kontaktdaten (Name, E-Mail, Telefon) zur Abstimmung des Reparaturtermins gespeichert und für Mitteilungen zu meiner Anfrage verwendet werden. Sie werden nach Ablauf der Löschfrist nach dem Termin gelöscht. Details stehen in den Datenschutzhinweisen.',
+    'Ich bin damit einverstanden, dass meine Kontaktdaten (Name, E-Mail, Telefon) zur Abstimmung des Reparaturtermins gespeichert und für Mitteilungen zu meiner Anfrage verwendet werden. Alle Reparistas und das Orga-Team des Repair Cafés können sie sehen, um bei Rückfragen Kontakt aufzunehmen. Sie werden nach Ablauf der Löschfrist nach dem Termin gelöscht. Details stehen in den Datenschutzhinweisen.',
   farbePrimaer: '#1e6f5c',
   farbeAkzent: '#f2a900',
   farbeText: '#1d2b2a',

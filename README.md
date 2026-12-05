@@ -13,7 +13,7 @@ Das ausführliche Konzept steht in [`docs/ReparierBar-Konzept.md`](docs/Reparier
 - **Feste Tage, flexible Uhrzeit.** Admins legen die Veranstaltungstage fest. Vorgabe ist 10:00–14:00 Uhr mit Ankunft bis 13:00 Uhr im 15-Minuten-Raster und einer Stunde je Reparatur; alles ist je Veranstaltung und als Vorgabe in den Einstellungen änderbar.
 - **Kein Login für Gäste.** Zu jeder Anfrage gehört ein persönlicher Link. Ohne E-Mail ist eine Anmeldung möglich, aber ohne Reservierung.
 - **Reparistas und Admins** melden sich mit E-Mail und Passwort an. Sie bestätigen Termine, machen Gegenvorschläge, übernehmen Aufträge, ändern Termine, legen telefonische Anmeldungen an und pflegen Recherche-Notizen.
-- **Datensparsam:** Die öffentliche Belegung zeigt nur Ankunftszeit, Gerätekategorie, Hersteller und Typ. Kontaktdaten sehen nur der verantwortliche Reparista und Admins; Bilder werden ohne EXIF/GPS gespeichert; Kontaktdaten und Bilder werden nach der Löschfrist (Standard 12 Monate) gelöscht.
+- **Datensparsam:** Die öffentliche Belegung zeigt nur Ankunftszeit, Gerätekategorie, Hersteller und Typ. Kontaktdaten sehen nur angemeldete Reparistas und Admins; Bilder werden ohne EXIF/GPS gespeichert; Kontaktdaten und Bilder werden nach der Löschfrist (Standard 12 Monate) gelöscht.
 - **Generisch:** Name, Auftragsnummern-Präfix, Farben, Logo und Standardzeiten stehen in den *Einstellungen* im Admin-Panel und sind öffentlich lesbar unter `GET /api/globals/einstellungen`. Mails, Kalendereinträge und Frontends übernehmen sie. Pro Kommune läuft eine eigene Instanz.
 
 ## Aufbau
